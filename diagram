@@ -1,0 +1,112 @@
+@startuml
+skinparam classAttributeIconSize 0
+abstract class Creature {
+  #name: String {readonly}
+  #state: CreatureState
+  +{abstract} reactToDanger(here: Location, refuge: Location)
+}
+abstract class Insect {
+  +flyAway(from: Location, to: Location)
+}
+abstract class Spider {
+  #legCount: double {readonly}
+}
+class Beetle {
+  +answer(opponent: Creature)
+}
+class Ladybug {
+  -dots: int {readonly}
+}
+class GrassHopper {
+  -courage: int {readonly}
+  -{static}BRAVE_TRESHHOLD: int {readonly}
+  +goHome(location: Location)
+  +letIn(guest: Spider, location: Location)
+  +closeDoor(location: Location)
+  +standGuard(location: Location)
+  +answerKnock(location: Location)
+}
+class SevenAndHalf {
+  -fear: int {readonly}
+  -talkative: boolean {}
+  -{static} FEAR_TRESHOLD: int {readonly}
+  -{static} PANIC_TRESHOLD: int {readonly}
+  +argue(opponent: Beetle, policeman: Policeman)
+  +tremble(shelter: Shelter)
+  +keepSilent()
+}
+class Limping {
+  +regret(companion: SevenAndHalf)
+}
+class Policeman {
+  -alerted: boolean
+  -onScene: boolean
+  +hearNoise(source: Creature)
+  +come(location: Location)
+  +raiseAlarm(here: Location, refuge: Location)
+  +arrest(spider: Spider, from: Location, colony: Location)
+  +knock(door: Door)
+  +listen(suspect: SevenAndHalf, shelter: Shelter)
+  +search(shelter: Shelter, spider: Spider, colony: Location)
+  +closeCase(first: Spider, second: Spider, colony: Location)
+  +leave(location: Location)
+}
+interface Openable {
+  +open()
+  +close()
+  +isOpen(): boolean
+}
+class Door {
+  -opened: boolean
+  -knocked: boolean
+  +knock()
+}
+class Shelter {
+  -name: String {readonly}
+  -capacity: int {readonly}
+  -door: Door {readonly}
+  -occupants: ArrayList<Creature> {readonly}
+  +enter(c: Creature)
+  +leave(c: Creature)
+}
+class Location <<record>> {
+  name: String
+  creatures: ArrayList<Creature>
+  shelter: Shelter
+}
+enum CreatureState{
+CALM
+ARGUING
+FRIGHTEND
+HIDING
+TREMBLING
+REGRETFUL
+ON_GUARD
+VANISHED
+ARRESTED
+- description : String {readonly}
+}
+class ShelterFullException
+class PanicException
+
+Creature <|-- Insect
+Creature <|-- Spider
+Creature <|-- Policeman
+Insect <|-- Beetle
+Insect <|-- Ladybug
+Insect <|-- GrassHopper
+Spider <|-- SevenAndHalf
+Spider <|-- Limping
+Openable <|.. Door
+Shelter *-- Door
+Shelter o-- Creature
+Location o-- Creature
+Location o-- Shelter
+GrassHopper ..> Location
+Creature --> CreatureState
+Policeman ..> Door
+Exception <|-- ShelterFullException
+RuntimeException <|-- PanicException
+Shelter ..> ShelterFullException
+SevenAndHalf ..> PanicException
+@enduml
